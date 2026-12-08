@@ -376,7 +376,7 @@ document.addEventListener('mousemove',e=>{
   tb.x=Math.max(0,ox+e.clientX-sx);tb.y=Math.max(0,oy+e.clientY-sy);
   const el=document.getElementById('tb-'+id);if(el){el.style.left=tb.x+'px';el.style.top=tb.y+'px';}
 });
-document.addEventListener('mouseup',()=>{S.mdown=false;tbDrag=null;renderSelBar();});
+document.addEventListener('mouseup',()=>{const selecting=S.mdown&&S.mode==='select';S.mdown=false;tbDrag=null;if(selecting)renderSelBar();});
 document.addEventListener('mousedown',e=>{
   if(!e.target.closest('.tb')&&!e.target.closest('.modal')){
     if(S.tbSel!==null||S.tbEdit!==null){
