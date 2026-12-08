@@ -262,6 +262,15 @@ window.delPlate=id=>{if(S.plates.length<=1)return;S.plates=S.plates.filter(p=>p.
 window.openNew=()=>{S.modal='np';S.mdata={name:'Plate '+S.nid,type:'w96'};render();};
 window.openRename=id=>{const p=S.plates.find(x=>x.id===id);S.modal='rp';S.mdata={pid:id,val:p.name};render();};
 window.startBatchLabel=()=>{S.mode='select';S.tbSel=null;S.tbEdit=null;render();if(S.sel.size)openBL();};
+window.labelOuterPBS=()=>{
+  const plate=ap(),cfg=CFG[plate.type];
+  if(cfg.t!=='w')return;
+  const rows=cfg.rows.split('');
+  rows.forEach((r,ri)=>{for(let c=1;c<=cfg.cols;c++){
+    if(ri===0||ri===rows.length-1||c===1||c===cfg.cols)SW2(plate,r,c,{lbl:'PBS'});
+  }});
+  renderGrid();
+};
 window.selectAxis=(row,col)=>{
   if(S.mode!=='select')return;
   const cfg=CFG[ap().type],rows=cfg.rows?cfg.rows.split(''):['A'];
@@ -496,6 +505,7 @@ function buildToolbar(){
   h+='<div class="fsz-btn" onclick="setLFS(1)">+</div></div>';
   h+='<div class="vsep"></div>';
   h+='<button class="btn" onclick="startBatchLabel()">批量命名</button>';
+  if(CFG[ap().type].t==='w')h+='<button class="btn" onclick="labelOuterPBS()" title="将当前孔板最外圈所有孔的名称设为 PBS（覆盖原名称），保留填色和文字样式">外圈命名 PBS</button>';
   h+='<button class="btn" onclick="clearAll()">clear</button>';
   h+='<button class="btn" onclick="exportPNG()">export PNG</button>';
   h+='</div><div class="toolbar-row" style="margin-top:6px;"><div class="chips">';
