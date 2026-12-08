@@ -41,6 +41,11 @@
 - 支持最多 120 个字符；悬停孔内文字查看完整名称
 - 双击孔格可设置孔内文字加粗和字体颜色；勾选“自动色”可恢复根据孔填色自动选择文字颜色
 
+**一键外圈 PBS**
+- 点击上方工具栏 **外圈命名 PBS**，将当前孔板最外圈全部孔的名称设为 `PBS`，无需预先选择
+- 96 孔板为 A 行、H 行、第 1 列和第 12 列，共 36 个孔；其他孔板自动按边界处理
+- 会覆盖外圈原名称，保留内圈名称、全部孔填色和文字样式；Lane 不显示此按钮
+
 **批量选区**
 - 切换到 **select** 模式，拖拽鼠标框选矩形区域
 - 点击工具栏 **批量命名** 进入选择模式；拖拽框选，或点击行号 / 列号选择整行 / 整列
@@ -113,7 +118,9 @@ Experiment-record-for-Plate/
 
 ## 更新记录
 
-### v5 — 孔内字体加粗与颜色（2026-12-08）
+### v5 — 孔内文字样式与外圈 PBS 快捷命名（2026-12-08）
+
+- 新增顶部“外圈命名 PBS”按钮，一键命名当前孔板全部边缘孔，保留内圈名称、填色和文字样式
 
 - 双击孔格可单独设置文字加粗和字体颜色，支持恢复自动字体颜色
 - select 模式支持批量命名、修改孔填色，以及统一设置字体颜色和加粗
@@ -199,6 +206,11 @@ A lightweight, browser-based well plate annotation tool for lab use. No installa
 - Labels support up to 120 characters; hover over the well label to read the full name
 - Double-click a well to set bold text and a custom font color; enable automatic color to follow the well fill
 
+**One-click outer-ring PBS labels**
+- Click **外圈命名 PBS** in the upper toolbar to name every perimeter well `PBS` on the active plate, without selecting wells first
+- On a 96-well plate this covers rows A/H and columns 1/12 (36 wells); other plate formats use their own perimeter
+- Replaces existing perimeter names while preserving interior names, fill colors, and text styles; not shown for lanes
+
 **Batch selection**
 - Switch to **select** mode and drag to select a rectangular region
 - Click **批量命名** (batch naming) in the toolbar to enter selection mode; drag a rectangle or click a row/column header to select it
@@ -271,7 +283,9 @@ Experiment-record-for-Plate/
 
 ## Changelog
 
-### v5 — Bold Well Labels & Font Colors (2026-12-08)
+### v5 — Well Label Styles & Outer-Ring PBS Shortcut (2026-12-08)
+
+- Added an upper-toolbar shortcut to name all perimeter wells PBS while preserving interior names, fills, and text styles
 
 - Added per-well bold and font color controls, with an option to restore automatic font colors
 - Select mode supports batch naming, well fill changes, font color changes, and bold formatting
