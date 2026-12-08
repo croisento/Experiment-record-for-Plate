@@ -39,12 +39,19 @@
 - 双击任意孔格可添加文字标签，如 `100nM`、`ctrl`、`blank`
 - 工具栏 **label − / +** 或数字输入设置最大字号（8–72px）；文字自动换行、缩小以适应孔内范围，页面和 PNG 导出使用相同排版
 - 支持最多 120 个字符；悬停孔内文字查看完整名称
+- 双击孔格可设置孔内文字加粗和字体颜色；勾选“自动色”可恢复根据孔填色自动选择文字颜色
+
+**一键外圈 PBS**
+- 点击上方工具栏 **外圈命名 PBS**，将当前孔板最外圈全部孔的名称设为 `PBS`，无需预先选择
+- 96 孔板为 A 行、H 行、第 1 列和第 12 列，共 36 个孔；其他孔板自动按边界处理
+- 会覆盖外圈原名称，保留内圈名称、全部孔填色和文字样式；Lane 不显示此按钮
 
 **批量选区**
 - 切换到 **select** 模式，拖拽鼠标框选矩形区域
 - 点击工具栏 **批量命名** 进入选择模式；拖拽框选，或点击行号 / 列号选择整行 / 整列
 - 选中后点击 **批量命名**，输入名称并保存，统一修改所有选中孔；留空保存可清除名称，原有填色保留
-- 对选中区域一键填色
+- 对选中区域一键修改孔填色；也可统一设置字体颜色、加粗，或恢复自动字体颜色
+- “孔填色”与“字体颜色”分别控制孔的背景和孔内文字
 - 支持一键全选当前板
 
 **自由文本框**
@@ -110,6 +117,15 @@ Experiment-record-for-Plate/
 ---
 
 ## 更新记录
+
+### v5 — 孔内文字样式与外圈 PBS 快捷命名（2026-12-08）
+
+- 新增顶部“外圈命名 PBS”按钮，一键命名当前孔板全部边缘孔，保留内圈名称、填色和文字样式
+
+- 双击孔格可单独设置文字加粗和字体颜色，支持恢复自动字体颜色
+- select 模式支持批量命名、修改孔填色，以及统一设置字体颜色和加粗
+- 字体颜色与孔填色独立设置；修改名称或填色会保留自定义文字样式
+- 加粗文字继续自动适应孔内范围，PNG 导出同步保留加粗和字体颜色
 
 ### v4 — 批量孔命名与文字自适应（2026-12-08）
 
@@ -188,12 +204,19 @@ A lightweight, browser-based well plate annotation tool for lab use. No installa
 - Double-click any well to add a text label (e.g. `100nM`, `ctrl`, `blank`)
 - Set the maximum label font size with **label − / +** or the numeric input (8–72 px). Labels wrap and shrink to fit inside each well, using the same layout on screen and in PNG exports
 - Labels support up to 120 characters; hover over the well label to read the full name
+- Double-click a well to set bold text and a custom font color; enable automatic color to follow the well fill
+
+**One-click outer-ring PBS labels**
+- Click **外圈命名 PBS** in the upper toolbar to name every perimeter well `PBS` on the active plate, without selecting wells first
+- On a 96-well plate this covers rows A/H and columns 1/12 (36 wells); other plate formats use their own perimeter
+- Replaces existing perimeter names while preserving interior names, fill colors, and text styles; not shown for lanes
 
 **Batch selection**
 - Switch to **select** mode and drag to select a rectangular region
 - Click **批量命名** (batch naming) in the toolbar to enter selection mode; drag a rectangle or click a row/column header to select it
 - Click **批量命名** after selecting wells, enter a name and save to rename all selected wells. Save an empty name to clear labels while preserving colors
-- Apply a color to all selected wells at once
+- Apply a fill color, font color, or bold formatting to all selected wells; restore automatic font colors with 自动色
+- Well fill and font color are separate controls
 - **Select all** button for full-plate operations
 
 **Free-floating text boxes**
@@ -259,6 +282,15 @@ Experiment-record-for-Plate/
 ---
 
 ## Changelog
+
+### v5 — Well Label Styles & Outer-Ring PBS Shortcut (2026-12-08)
+
+- Added an upper-toolbar shortcut to name all perimeter wells PBS while preserving interior names, fills, and text styles
+
+- Added per-well bold and font color controls, with an option to restore automatic font colors
+- Select mode supports batch naming, well fill changes, font color changes, and bold formatting
+- Font color is independent of fill color; renaming and fill changes preserve custom text styles
+- Bold labels still fit inside each well, and PNG exports preserve bold formatting and font colors
 
 ### v4 — Batch Well Naming & Automatic Label Fitting (2026-12-08)
 
