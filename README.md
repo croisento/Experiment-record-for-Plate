@@ -111,6 +111,14 @@ Experiment-record-for-Plate/
 
 ## 更新记录
 
+### v4 — 批量孔命名与文字自适应（2026-12-08）
+
+- 新增工具栏“批量命名”入口，支持框选、整行、整列和全选后统一命名
+- 支持批量清空名称，并保留原有填色
+- 孔内文字自动换行、缩小，保持在单孔范围内；页面和 PNG 导出使用相同排版逻辑
+- 标签最多支持 120 个字符，最大字号可设为 8–72px，悬停可查看完整名称
+- 修复拖拽选区后选中数量及操作栏更新
+
 v3 — 自由调色 & 字号控制
 
 颜色分组完全自定义：随意添加、删除，数量不限
@@ -251,6 +259,14 @@ Experiment-record-for-Plate/
 ---
 
 ## Changelog
+
+### v4 — Batch Well Naming & Automatic Label Fitting (2026-12-08)
+
+- Added a visible batch naming entry with rectangular, row, column, and full-plate selection
+- Added batch label clearing while preserving fill colors
+- Labels wrap and shrink to stay inside individual wells, using shared layout logic on screen and in PNG exports
+- Labels support up to 120 characters and a configurable maximum font size of 8–72 px; hover to read the full name
+- Fixed selection counts and toolbar updates after dragging a selection
 
 ### v3 — Color Picker & Font Size
 - Color groups are now fully custom: add, delete, and reorder freely
