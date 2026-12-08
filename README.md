@@ -37,11 +37,14 @@
 
 **孔格标注**
 - 双击任意孔格可添加文字标签，如 `100nM`、`ctrl`、`blank`
-- 工具栏 **label − / +** 控制标签字号，范围 8–28px，实时预览
+- 工具栏 **label − / +** 或数字输入设置最大字号（8–72px）；文字自动换行、缩小以适应孔内范围，页面和 PNG 导出使用相同排版
+- 支持最多 120 个字符；悬停孔内文字查看完整名称
 
 **批量选区**
 - 切换到 **select** 模式，拖拽鼠标框选矩形区域
-- 对选中区域一键填色或批量写入相同标签
+- 点击工具栏 **批量命名** 进入选择模式；拖拽框选，或点击行号 / 列号选择整行 / 整列
+- 选中后点击 **批量命名**，输入名称并保存，统一修改所有选中孔；留空保存可清除名称，原有填色保留
+- 对选中区域一键填色
 - 支持一键全选当前板
 
 **自由文本框**
@@ -175,11 +178,14 @@ A lightweight, browser-based well plate annotation tool for lab use. No installa
 
 **Well labels**
 - Double-click any well to add a text label (e.g. `100nM`, `ctrl`, `blank`)
-- Adjustable label font size: use the **label − / +** control in the toolbar (8–28 px)
+- Set the maximum label font size with **label − / +** or the numeric input (8–72 px). Labels wrap and shrink to fit inside each well, using the same layout on screen and in PNG exports
+- Labels support up to 120 characters; hover over the well label to read the full name
 
 **Batch selection**
 - Switch to **select** mode and drag to select a rectangular region
-- Apply a color or label to all selected wells at once
+- Click **批量命名** (batch naming) in the toolbar to enter selection mode; drag a rectangle or click a row/column header to select it
+- Click **批量命名** after selecting wells, enter a name and save to rename all selected wells. Save an empty name to clear labels while preserving colors
+- Apply a color to all selected wells at once
 - **Select all** button for full-plate operations
 
 **Free-floating text boxes**
