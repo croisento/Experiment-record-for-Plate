@@ -138,6 +138,10 @@ header p{font-size:11px;color:var(--text3)}
 .modal h3{font-size:14px;font-weight:500;margin-bottom:13px;color:var(--text)}
 .modal input,.modal select{width:100%;font-family:inherit;font-size:13px;padding:7px 10px;border:.5px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text);margin-bottom:9px}
 .mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.label-style-form{display:flex;flex-direction:column;gap:10px;margin:8px 0 16px}
+.label-style-form label{display:flex;align-items:center;gap:6px}
+.modal .label-style-form input{width:auto;margin:0}
+.modal .label-style-form input[type="color"]{width:36px;height:28px;padding:2px}
 /* free label font-size input */
 .lfs-input{font-family:inherit;font-size:12px;width:38px;padding:2px 4px;border:.5px solid var(--border2);border-radius:5px;background:var(--bg);color:var(--text);text-align:center}
 .lfs-input:focus{outline:none;border-color:var(--text)}
@@ -195,12 +199,12 @@ function TC(hex){
 // Use the same measured layout for the plate, lanes and PNG export.
 const labelContext=document.createElement('canvas').getContext('2d');
 const escapeHTML=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-function labelLayout(text,width,height,maxSize){
+function labelLayout(text,width,height,maxSize,bold=false){
   // Leave room for glyph overhang and platform font rasterization.
   width*=0.88;height*=0.9;
   const chars=Array.from(String(text));
   function wrap(size){
-    labelContext.font=size+'px "Courier New", monospace';
+    labelContext.font=(bold?'bold ':'')+size+'px "Courier New", monospace';
     const lines=[];let line='';
     for(const ch of chars){
       if(ch==='\n'){lines.push(line);line='';continue;}
@@ -218,20 +222,28 @@ function labelLayout(text,width,height,maxSize){
   return {size:low,lines:wrap(low),lineHeight:low*1.25};
 }
 function wellLabelBox(size){return (size-5)/Math.SQRT2;}
-function labelSVG(text,width,height,maxSize,color){
-  const layout=labelLayout(text,width,height,maxSize);
-  let h='<svg class="wlbl" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" aria-hidden="true"><text text-anchor="middle" dominant-baseline="central" font-family="Courier New, monospace" font-weight="400" font-size="'+layout.size+'" fill="'+color+'">';
+function labelSVG(text,width,height,maxSize,color,bold=false){
+  const layout=labelLayout(text,width,height,maxSize,bold);
+  let h='<svg class="wlbl" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" aria-hidden="true"><text text-anchor="middle" dominant-baseline="central" font-family="Courier New, monospace" font-weight="'+(bold?'700':'400')+'" font-size="'+layout.size+'" fill="'+color+'">';
   layout.lines.forEach((line,i)=>{h+='<tspan x="'+width/2+'" y="'+(height/2+(i-(layout.lines.length-1)/2)*layout.lineHeight)+'">'+escapeHTML(line)+'</tspan>';});
   return h+'</text></svg>';
 }
-function drawLabel(ctx,text,x,y,width,height,maxSize,color){
-  const layout=labelLayout(text,width,height,maxSize);
+function drawLabel(ctx,text,x,y,width,height,maxSize,color,bold=false){
+  const layout=labelLayout(text,width,height,maxSize,bold);
   ctx.save();ctx.beginPath();ctx.rect(x-width/2,y-height/2,width,height);ctx.clip();
-  ctx.fillStyle=color;ctx.font=layout.size+'px "Courier New", monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle=color;ctx.font=(bold?'bold ':'')+layout.size+'px "Courier New", monospace';ctx.textAlign='center';ctx.textBaseline='middle';
   layout.lines.forEach((line,i)=>ctx.fillText(line,x,y+(i-(layout.lines.length-1)/2)*layout.lineHeight));
   ctx.restore();
 }
 function SW2(plate,r,c,upd){const k=K(r,c);plate.wells[k]={...(plate.wells[k]||{col:null,lbl:''}), ...upd};}
+const labelColor=(w,fallback)=>w.textColor||(w.col?TC(w.col.hex):fallback);
+window.applyLabelStyle=(style,refresh=true)=>{
+  if(!S.sel.size)return;
+  S.sel.forEach(k=>{const p=ap();p.wells[k]={...(p.wells[k]||{col:null,lbl:''}),...style};});
+  renderGrid();if(refresh)renderSelBar();
+};
+window.toggleLabelBold=()=>applyLabelStyle({bold:![...S.sel].every(k=>ap().wells[k]?.bold)});
+window.setModalTextColor=value=>{S.mdata.textColor=value;S.mdata.autoColor=false;document.getElementById('label-auto-color').checked=false;};
 function selRange(r1,c1,r2,c2){
   const cfg=CFG[ap().type],rows=cfg.rows?cfg.rows.split(''):['A'];
   const ri1=Math.min(rows.indexOf(r1),rows.indexOf(r2)),ri2=Math.max(rows.indexOf(r1),rows.indexOf(r2));
@@ -243,7 +255,7 @@ function selRange(r1,c1,r2,c2){
 function paintWell(r,c){const plate=ap(),col=S.ac==='e'?null:GC(S.ac);SW2(plate,r,c,{col});}
 window.onWD=(r,c)=>{if(S.mode==='text')return;S.mdown=true;if(S.mode==='paint'){paintWell(r,c);renderGrid();renderLegend();}else{S.selStart={r,c};S.sel=new Set([K(r,c)]);renderGrid();}};
 window.onWE=(r,c)=>{if(!S.mdown||S.mode==='text')return;if(S.mode==='paint'){paintWell(r,c);renderGrid();renderLegend();}else if(S.selStart){S.sel=new Set(selRange(S.selStart.r,S.selStart.c,r,c));renderGrid();}};
-window.onWDbl=(r,c)=>{S.modal='label';S.mdata={r,c,val:(ap().wells[K(r,c)]||{}).lbl||''};render();};
+window.onWDbl=(r,c)=>{const w=ap().wells[K(r,c)]||{};S.modal='label';S.mdata={r,c,val:w.lbl||'',bold:!!w.bold,textColor:w.textColor||'#222222',autoColor:!w.textColor};render();};
 window.onWCtx=(e,r,c)=>{e.preventDefault();SW2(ap(),r,c,{col:null});renderGrid();renderLegend();};
 window.switchPlate=id=>{S.aid=id;S.sel=new Set();S.tbSel=null;S.tbEdit=null;render();};
 window.delPlate=id=>{if(S.plates.length<=1)return;S.plates=S.plates.filter(p=>p.id!==id);if(S.aid===id)S.aid=S.plates[0].id;S.sel=new Set();render();};
@@ -259,7 +271,7 @@ window.selectAxis=(row,col)=>{
 window.openBL=()=>{if(!S.sel.size)return;S.modal='bl';S.mdata={val:''};render();};
 window.closeModal=save=>{
   if(save){const{modal:m,mdata:d}=S;
-    if(m==='label')SW2(ap(),d.r,d.c,{lbl:d.val||''});
+    if(m==='label')SW2(ap(),d.r,d.c,{lbl:d.val||'',bold:!!d.bold,textColor:d.autoColor?null:d.textColor});
     else if(m==='np'){const p={id:S.nid++,name:d.name||'Plate '+S.nid,type:d.type,wells:{},tbs:[]};S.plates.push(p);S.aid=p.id;}
     else if(m==='rp'){const p=S.plates.find(x=>x.id===d.pid);if(p)p.name=d.val;}
     else if(m==='bl'){S.sel.forEach(k=>{const pl=ap();pl.wells[k]={...(pl.wells[k]||{col:null,lbl:''}),lbl:d.val||''};});}
@@ -421,7 +433,7 @@ window.exportPNG=()=>{
         ctx.strokeStyle=w.col?w.col.hex:'#ddd';ctx.lineWidth=1.5;ctx.stroke();
         if(w.lbl){
           const box=wellLabelBox(sz);
-          drawLabel(ctx,w.lbl,x,y,box,box,LFS,w.col?TC(w.col.hex):'#888');
+          drawLabel(ctx,w.lbl,x,y,box,box,LFS,labelColor(w,'#888'),w.bold);
         }
       }
     });
@@ -451,7 +463,7 @@ window.exportPNG=()=>{
       ctx.beginPath();ctx.rect(x,GY,SW,STH);ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.rect(x,GY+STH,SW,SH);ctx.fill();ctx.stroke();
       ctx.fillStyle='#888';ctx.font='11px "Courier New"';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(String(i+1),x+SW/2,GY+STH+SH+6);
-      if(w.lbl)drawLabel(ctx,w.lbl,x+SW/2,GY+STH+SH/2,SW-8,SH-8,LFS,w.col?TC(w.col.hex):'#888');
+      if(w.lbl)drawLabel(ctx,w.lbl,x+SW/2,GY+STH+SH/2,SW-8,SH-8,LFS,labelColor(w,'#888'),w.bold);
     }
     ctx.strokeStyle='#ccc';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(GX,GY);ctx.lineTo(GX+slots*(SW+gap)-gap,GY);ctx.stroke();
     if(used.size){let lx=CP+MS;const ly=H-MB+18;ctx.font='11px "Courier New"';ctx.textBaseline='middle';used.forEach(col=>{ctx.beginPath();ctx.arc(lx+6,ly,6,0,Math.PI*2);ctx.fillStyle=col.hex;ctx.fill();ctx.fillStyle='#333';ctx.textAlign='left';ctx.fillText(col.lbl,lx+15,ly);lx+=ctx.measureText(col.lbl).width+30;});}
@@ -523,7 +535,7 @@ function buildWellGrid(plate,cfg){
       const bg=w.col?w.col.hex:'var(--bg)',bc=w.col?w.col.hex:'var(--border2)',tc=w.col?TC(w.col.hex):'var(--text3)';
       const isel=S.sel.has(K(r,c));
       h+='<div class="well'+(isel?' sel':'')+'" style="width:'+sz+'px;height:'+sz+'px;background:'+bg+';border-color:'+bc+';" onmousedown="onWD(\''+r+'\','+c+')" onmouseenter="onWE(\''+r+'\','+c+')" ondblclick="onWDbl(\''+r+'\','+c+')" oncontextmenu="onWCtx(event,\''+r+'\','+c+')">';
-      if(w.lbl)h+='<span title="'+escapeHTML(w.lbl)+'">'+labelSVG(w.lbl,wellLabelBox(sz),wellLabelBox(sz),LFS,tc)+'</span>';
+      if(w.lbl)h+='<span title="'+escapeHTML(w.lbl)+'">'+labelSVG(w.lbl,wellLabelBox(sz),wellLabelBox(sz),LFS,labelColor(w,tc),w.bold)+'</span>';
       h+='</div>';
     }
   });
@@ -541,17 +553,24 @@ function buildLane(plate,cfg){
     h+='<rect x="'+x+'" y="'+(th+8)+'" width="'+sw+'" height="'+sh+'" fill="'+bg+'" stroke="'+st+'" stroke-width="1.5" rx="2"/>';
     if(isel)h+='<rect x="'+(x-2)+'" y="6" width="'+(sw+4)+'" height="'+(th+sh+4)+'" fill="none" stroke="var(--text)" stroke-width="2" stroke-dasharray="4,3" rx="3"/>';
     h+='<text x="'+(x+sw/2)+'" y="'+(th+sh+28)+'" text-anchor="middle" font-size="11" font-family="monospace" fill="var(--text3)">'+i+'</text>';
-    if(w.lbl)h+='<title>'+escapeHTML(w.lbl)+'</title><foreignObject x="'+(x+4)+'" y="'+(th+12)+'" width="'+(sw-8)+'" height="'+(sh-8)+'">'+labelSVG(w.lbl,sw-8,sh-8,LFS,tc)+'</foreignObject>';
+    if(w.lbl)h+='<title>'+escapeHTML(w.lbl)+'</title><foreignObject x="'+(x+4)+'" y="'+(th+12)+'" width="'+(sw-8)+'" height="'+(sh-8)+'">'+labelSVG(w.lbl,sw-8,sh-8,LFS,labelColor(w,tc),w.bold)+'</foreignObject>';
     h+='</g>';
   }
   return h+'<line x1="24" y1="8" x2="'+(W-24)+'" y2="8" stroke="#aaa8a0" stroke-width="1.5"/></svg>';
 }
 function buildSelBar(){
   if(S.mode!=='select')return'';
-  let h='<div class="selbar"><span class="slbl">'+S.sel.size+' well'+(S.sel.size>1?'s':'')+' selected</span><div class="vsep"></div><span class="slbl">fill:</span>';
+  let h='<div class="selbar"><span class="slbl">'+S.sel.size+' well'+(S.sel.size>1?'s':'')+' selected</span><div class="vsep"></div><span class="slbl">孔填色:</span>';
   h+='<div class="msw" style="background:var(--bg);border:1.5px dashed var(--border2);" onclick="applySelColor(\'e\')" title="erase"></div>';
   S.colors.forEach(c=>h+='<div class="msw" style="background:'+c.hex+'" onclick="applySelColor(\''+c.id+'\')" title="'+c.lbl+'"></div>');
-  h+='<div class="vsep"></div><button class="btn" onclick="openBL()"'+(!S.sel.size?' disabled':'')+'>批量命名</button><button class="btn" onclick="selectAll()">select all</button><button class="btn" onclick="clearSel()">deselect</button></div>';
+  h+='<div class="vsep"></div><button class="btn" onclick="openBL()"'+(!S.sel.size?' disabled':'')+'>批量命名</button>';
+  const selected=[...S.sel].map(k=>ap().wells[k]||{}),disabled=S.sel.size?'':' disabled';
+  const allBold=selected.length>0&&selected.every(w=>w.bold),someBold=selected.some(w=>w.bold);
+  const colors=new Set(selected.map(w=>w.textColor||'auto')),color=selected.find(w=>w.textColor)?.textColor||'#222222';
+  h+='<span class="slbl">选中孔文字:</span><button class="btn'+(allBold?' on':'')+'" style="font-weight:bold" onclick="toggleLabelBold()" aria-pressed="'+(someBold&&!allBold?'mixed':allBold)+'" title="加粗 / 取消加粗"'+disabled+'>B</button>';
+  h+='<input type="color" aria-label="选中孔字体颜色" title="选中孔字体颜色" value="'+color+'" oninput="applyLabelStyle({textColor:this.value},false)" onchange="renderSelBar()" style="width:30px;height:26px;padding:2px;border:1px solid var(--border2);border-radius:5px;background:var(--bg)"'+disabled+'>';
+  h+='<button class="btn" onclick="applyLabelStyle({textColor:null})" title="恢复根据填色自动选择字体颜色"'+disabled+'>自动色</button><span class="slbl">'+(!selected.length?'未选中':colors.size>1?'混合颜色':colors.has('auto')?'自动色':'自定义色')+'</span>';
+  h+='<div class="vsep"></div><button class="btn" onclick="selectAll()">select all</button><button class="btn" onclick="clearSel()">deselect</button></div>';
   return h;
 }
 function buildLegend(){
@@ -568,6 +587,7 @@ function buildModal(){
   else if(m==='np')inner='<h3>new plate</h3><input id="mi" type="text" value="'+d.name+'" placeholder="plate name" oninput="S.mdata.name=this.value" onkeydown="if(event.key===\'Enter\')closeModal(true);if(event.key===\'Escape\')closeModal(false)"/><select onchange="S.mdata.type=this.value">'+Object.entries(CFG).map(([k,v])=>'<option value="'+k+'"'+(d.type===k?' selected':'')+'>'+v.lbl+'</option>').join('')+'</select>';
   else if(m==='rp')inner='<h3>rename plate</h3><input id="mi" type="text" value="'+d.val.replace(/"/g,'&quot;')+'" oninput="S.mdata.val=this.value" onkeydown="if(event.key===\'Enter\')closeModal(true);if(event.key===\'Escape\')closeModal(false)"/>';
   else if(m==='bl')inner='<h3>label '+S.sel.size+' wells</h3><input id="mi" type="text" value="'+escapeHTML(d.val||'')+'" maxlength="120" placeholder="e.g. 100nM" oninput="S.mdata.val=this.value" onkeydown="if(event.key===\'Enter\')closeModal(true);if(event.key===\'Escape\')closeModal(false)"/><p style="font-size:11px;color:var(--text3);margin-top:-4px;">同一名称应用到所有选中孔；留空保存可清除名称。字号自动适应孔内范围。</p>';
+  if(m==='label')inner+='<div class="label-style-form"><label><input type="checkbox"'+(d.bold?' checked':'')+' onchange="S.mdata.bold=this.checked"> 加粗</label><label>字体颜色 <input type="color" value="'+d.textColor+'" oninput="setModalTextColor(this.value)"></label><label><input id="label-auto-color" type="checkbox"'+(d.autoColor?' checked':'')+' onchange="S.mdata.autoColor=this.checked"> 自动色（跟随填色）</label></div>';
   return'<div class="overlay" onclick="closeModal(false)"><div class="modal" onclick="event.stopPropagation()">'+inner+'<div class="mrow"><button class="btn" onclick="closeModal(false)">cancel</button><button class="btn on" onclick="closeModal(true)">save</button></div></div></div>';
 }
 function renderGrid(){const gc=document.getElementById('grid-content');if(!gc)return;const plate=ap(),cfg=CFG[plate.type];gc.innerHTML=cfg.t==='w'?buildWellGrid(plate,cfg):buildLane(plate,cfg);}
@@ -622,7 +642,7 @@ function renderTBLayer(){
 }
 function render(){
   const plate=ap(),cfg=CFG[plate.type];
-  const hints={paint:'click/drag = 涂色  ·  double-click = 标注文字  ·  right-click = 擦除',select:'拖拽框选区域 · 点击行号/列号选择整行/整列 · 批量命名或填色 · 悬停查看完整名称',text:'点击"+ add text"放置文本框  ·  ⠿ 拖动  ·  double-click 编辑'};
+  const hints={paint:'click/drag = 涂色  ·  double-click = 标注文字  ·  right-click = 擦除',select:'拖拽框选 / 点击行列号选择 · 批量命名、孔填色、字体颜色和加粗 · 悬停查看完整名称',text:'点击"+ add text"放置文本框  ·  ⠿ 拖动  ·  double-click 编辑'};
   let h=buildTabs()+buildToolbar();
   h+='<div class="pzone" id="pzone"><div class="pzone-inner"><div id="grid-content">'+(cfg.t==='w'?buildWellGrid(plate,cfg):buildLane(plate,cfg))+'</div><div class="tb-layer" id="tb-layer"></div></div></div>';
   h+='<div id="selbar-wrap">'+buildSelBar()+'</div>';
