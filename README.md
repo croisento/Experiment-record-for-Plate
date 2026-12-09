@@ -167,7 +167,7 @@ v1 — 初始版本
 
 A lightweight, browser-based well plate annotation tool for lab use. No installation required — open the link and start labeling.
 
-**Live app → [your-username.github.io/Experiment-record-for-Plate](https://your-username.github.io/Experiment-record-for-Plate)**
+**Live app →  [Experiment record management for Plate](https://croisento.github.io/Experiment-record-for-Plate/)**
 
 ---
 
