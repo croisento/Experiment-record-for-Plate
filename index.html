@@ -253,8 +253,27 @@ function selRange(r1,c1,r2,c2){
   return keys;
 }
 function paintWell(r,c){const plate=ap(),col=S.ac==='e'?null:GC(S.ac);SW2(plate,r,c,{col});}
-window.onWD=(r,c)=>{if(S.mode==='text')return;S.mdown=true;if(S.mode==='paint'){paintWell(r,c);renderGrid();renderLegend();}else{S.selStart={r,c};S.sel=new Set([K(r,c)]);renderGrid();}};
-window.onWE=(r,c)=>{if(!S.mdown||S.mode==='text')return;if(S.mode==='paint'){paintWell(r,c);renderGrid();renderLegend();}else if(S.selStart){S.sel=new Set(selRange(S.selStart.r,S.selStart.c,r,c));renderGrid();}};
+window.onWD=(r,c)=>{
+  if(S.mode==='text')return;S.mdown=true;
+  if(S.mode==='paint'){paintWell(r,c);renderGrid();renderLegend();}
+  else{
+    const key=K(r,c),remove=S.sel.has(key);
+    S.selStart={r,c,base:new Set(S.sel),remove,dragged:false};
+    if(remove)S.sel.delete(key);else S.sel.add(key);
+    renderGrid();
+  }
+};
+window.onWE=(r,c)=>{
+  if(!S.mdown||S.mode==='text')return;
+  if(S.mode==='paint'){paintWell(r,c);renderGrid();renderLegend();}
+  else if(S.selStart){
+    const start=S.selStart;
+    if(!start.dragged&&r===start.r&&c===start.c)return;
+    start.dragged=true;S.sel=new Set(start.base);
+    selRange(start.r,start.c,r,c).forEach(key=>{if(start.remove)S.sel.delete(key);else S.sel.add(key);});
+    renderGrid();
+  }
+};
 window.onWDbl=(r,c)=>{const w=ap().wells[K(r,c)]||{};S.modal='label';S.mdata={r,c,val:w.lbl||'',bold:!!w.bold,textColor:w.textColor||'#222222',autoColor:!w.textColor};render();};
 window.onWCtx=(e,r,c)=>{e.preventDefault();SW2(ap(),r,c,{col:null});renderGrid();renderLegend();};
 window.switchPlate=id=>{S.aid=id;S.sel=new Set();S.tbSel=null;S.tbEdit=null;render();};
@@ -652,7 +671,7 @@ function renderTBLayer(){
 }
 function render(){
   const plate=ap(),cfg=CFG[plate.type];
-  const hints={paint:'click/drag = 涂色  ·  double-click = 标注文字  ·  right-click = 擦除',select:'拖拽框选 / 点击行列号选择 · 批量命名、孔填色、字体颜色和加粗 · 悬停查看完整名称',text:'点击"+ add text"放置文本框  ·  ⠿ 拖动  ·  double-click 编辑'};
+  const hints={paint:'click/drag = 涂色  ·  double-click = 标注文字  ·  right-click = 擦除',select:'逐孔点击选中 / 再点取消，可选择不相邻孔 · 从未选孔拖拽追加选区，从已选孔拖拽取消选区 · 点击行列号选择整行列 · 批量命名、填色和文字样式',text:'点击"+ add text"放置文本框  ·  ⠿ 拖动  ·  double-click 编辑'};
   let h=buildTabs()+buildToolbar();
   h+='<div class="pzone" id="pzone"><div class="pzone-inner"><div id="grid-content">'+(cfg.t==='w'?buildWellGrid(plate,cfg):buildLane(plate,cfg))+'</div><div class="tb-layer" id="tb-layer"></div></div></div>';
   h+='<div id="selbar-wrap">'+buildSelBar()+'</div>';

@@ -47,6 +47,8 @@
 - 会覆盖外圈原名称，保留内圈名称、全部孔填色和文字样式；Lane 不显示此按钮
 
 **批量选区**
+- 在 select 模式下逐孔点击，可累计选择不相邻的孔；再次点击已选孔可取消选择
+- 从未选孔开始拖拽可追加矩形选区，从已选孔开始拖拽可取消矩形选区；deselect 可清空选择
 - 切换到 **select** 模式，拖拽鼠标框选矩形区域
 - 点击工具栏 **批量命名** 进入选择模式；拖拽框选，或点击行号 / 列号选择整行 / 整列
 - 选中后点击 **批量命名**，输入名称并保存，统一修改所有选中孔；留空保存可清除名称，原有填色保留
@@ -117,6 +119,11 @@ Experiment-record-for-Plate/
 ---
 
 ## 更新记录
+
+### v6 — 不相邻孔的批量选择
+
+- select 模式支持逐孔点选和取消选择，组合不相邻孔后统一命名、填色或修改文字样式
+- 拖拽可追加或取消矩形选区，已有选区会保留
 
 ### v5 — 孔内文字样式与外圈 PBS 快捷命名（2026-12-08）
 
@@ -212,6 +219,8 @@ A lightweight, browser-based well plate annotation tool for lab use. No installa
 - Replaces existing perimeter names while preserving interior names, fill colors, and text styles; not shown for lanes
 
 **Batch selection**
+- In select mode, click individual wells to build a nonadjacent selection; click a selected well again to deselect it
+- Drag from an unselected well to add a rectangle, or from a selected well to remove a rectangle; deselect clears the selection
 - Switch to **select** mode and drag to select a rectangular region
 - Click **批量命名** (batch naming) in the toolbar to enter selection mode; drag a rectangle or click a row/column header to select it
 - Click **批量命名** after selecting wells, enter a name and save to rename all selected wells. Save an empty name to clear labels while preserving colors
@@ -282,6 +291,11 @@ Experiment-record-for-Plate/
 ---
 
 ## Changelog
+
+### v6 — Nonadjacent Well Selection
+
+- Click wells individually to select or deselect them, then batch-edit names, fills, and text styles
+- Drag to add or remove rectangular areas while preserving the rest of the selection
 
 ### v5 — Well Label Styles & Outer-Ring PBS Shortcut (2026-12-08)
 
